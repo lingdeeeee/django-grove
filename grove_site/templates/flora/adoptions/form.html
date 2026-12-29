@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if page_mode == 'create' %}认养 {{ plant.name }}{% else %}编辑认养{% endif %} · 青岚 Grove{% endblock %}
+{% block body_class %}page-inner{% endblock %}
+
+{% block content %}
+<section class="form-page form-page-narrow" style="--accent: {{ plant.accent }};">
+  <div class="form-page-head">
+    <p class="eyebrow dark">{% if page_mode == 'create' %}ADOPT A PLANT{% else %}EDIT ADOPTION{% endif %}</p>
+    <h1>{% if page_mode == 'create' %}认养「{{ plant.name }}」{% else %}编辑守护信息{% endif %}</h1>
+    {% if page_mode == 'create' %}
+      <p class="inner-lead">从今天起，你会收到关于这株 {{ plant.category.name }} 植物的手记与季节提醒。写下想对它说的话吧。</p>
+    {% endif %}
+  </div>
+
+  <div class="adopt-plant-strip">
+    <div class="adopt-strip-cover {% if plant.photo %}has-photo{% endif %}">
+      {% if plant.photo %}
+        <img class="adopt-strip-img" src="{{ plant.photo.url }}" alt="{{ plant.name }} 实物照片">
+      {% else %}
+        <span class="plant-glyph">{{ plant.name|slice:":1" }}</span>
+      {% endif %}
+    </div>
+    <div>
+      <p class="card-kicker">{{ plant.category.name }} · {{ plant.get_model_key_display }}</p>
+      <h3>{{ plant.name }} <small>{{ plant.latin_name }}</small></h3>
+      <p>{{ plant.summary }}</p>
+    </div>
+  </div>
+
+  <div class="form-card">
+    {% if form.non_field_errors %}
+      <div class="form-errors">{{ form.non_field_errors }}</div>
+    {% endif %}
+    <form method="post" class="form-stack" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="req">*</span>{% endif %}</label>
+          {{ field }}
+          {% for err in field.errors %}<p class="field-error">{{ err }}</p>{% endfor %}
+        </div>
+      {% endfor %}
+      <div class="form-actions">
+        <button type="submit" class="btn btn-dark btn-arrow"><span class="btn-ico">✿</span> {% if page_mode == 'create' %}确认认养{% else %}保存修改{% endif %}</button>
+        <a class="btn btn-ghost-dark" href="{% if page_mode == 'create' %}{{ plant.get_absolute_url }}{% else %}{% url 'flora:adoption_list' %}{% endif %}">取消</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

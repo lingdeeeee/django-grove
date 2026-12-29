@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}我的认养 · 青岚 Grove{% endblock %}
+{% block body_class %}page-inner{% endblock %}
+
+{% block content %}
+<header class="inner-hero inner-hero-row">
+  <div>
+    <p class="eyebrow dark">MY ADOPTIONS</p>
+    <h1>我的认养</h1>
+    <p class="inner-lead">共 {{ adoptions|length }} 条认养记录。修改寄语、结束守护，或去看看它们的样子。</p>
+  </div>
+  <a class="btn btn-dark btn-arrow" href="{% url 'flora:plant_list' %}"><span class="btn-ico">✿</span> 再认养一株</a>
+</header>
+
+<section class="adoption-section">
+  {% if adoptions %}
+    <div class="adoption-grid">
+      {% for adoption in adoptions %}
+        <article class="adoption-card {% if adoption.status == 'finished' %}is-finished{% endif %}" style="--accent: {{ adoption.plant.accent }};">
+          <div class="adoption-cover {% if adoption.plant.photo %}has-photo{% endif %}">
+            {% if adoption.plant.photo %}<img class="adoption-cover-img" src="{{ adoption.plant.photo.url }}" alt="{{ adoption.plant.name }} 实物照片" loading="lazy">{% endif %}
+            <span class="plant-family">{{ adoption.plant.category.name }}</span>
+            {% if not adoption.plant.photo %}<span class="plant-glyph">{{ adoption.plant.name|slice:":1" }}</span>{% endif %}
+            <span class="status-badge status-{{ adoption.status }}">{{ adoption.get_status_display }}</span>
+          </div>
+          <div class="adoption-body">
+            <p class="card-kicker">自 {{ adoption.started_on|date:"Y.m.d" }} 起守护</p>
+            <h3><a href="{{ adoption.plant.get_absolute_url }}">{{ adoption.plant.name }}</a></h3>
+            <p class="adoption-latin">{{ adoption.plant.latin_name }}</p>
+            <blockquote>“{{ adoption.note }}”</blockquote>
+            <div class="adoption-actions">
+              <a class="btn btn-ghost-dark btn-sm" href="{{ adoption.plant.get_absolute_url }}">查看标本</a>
+              <a class="btn btn-ghost-dark btn-sm" href="{% url 'flora:adoption_update' adoption.pk %}">编辑</a>
+              <a class="btn btn-ghost-dark btn-sm btn-danger-ghost" href="{% url 'flora:adoption_delete' adoption.pk %}">删除</a>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-mark">✿</div>
+      <h3>你还没有认养任何植物</h3>
+      <p>去图鉴里挑一株有眼缘的，给它留一句寄语吧。</p>
+      <a class="btn btn-dark" href="{% url 'flora:plant_list' %}">去植物图鉴看看</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

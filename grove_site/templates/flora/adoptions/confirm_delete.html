@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}结束认养 · 青岚 Grove{% endblock %}
+{% block body_class %}page-inner{% endblock %}
+
+{% block content %}
+<section class="form-page form-page-narrow">
+  <div class="confirm-card">
+    <div class="confirm-mark">✿</div>
+    <p class="eyebrow dark">END ADOPTION</p>
+    <h1>确定删除这条认养记录吗？</h1>
+    <p class="confirm-desc">删除后，你将不再是「{{ adoption.plant.name }}」的守护人，寄语「{{ adoption.note }}」也会一并移除。</p>
+    <form method="post" class="form-actions">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">确认删除</button>
+      <a class="btn btn-ghost-dark" href="{% url 'flora:adoption_list' %}">保留认养</a>
+    </form>
+  </div>
+</section>
+{% endblock %}

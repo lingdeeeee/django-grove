@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% load static grove_tags %}
+
+{% block title %}植物图鉴 · 青岚 Grove{% endblock %}
+{% block body_class %}page-inner{% endblock %}
+
+{% block content %}
+<header class="inner-hero">
+  <p class="eyebrow dark">THE FIELD GUIDE</p>
+  <h1>校园植物图鉴</h1>
+  {% if static_export %}
+    <p class="inner-lead">共收录 <span id="staticCount">{{ total_count }}</span> 条结果。可按科属筛选，或直接搜索名字、学名与生长位置。</p>
+  {% else %}
+    <p class="inner-lead">共收录 {{ total_count }} 条结果。按科属筛选，或直接搜索名字、学名与生长位置。</p>
+  {% endif %}
+</header>
+
+<section class="guide-toolbar">
+  {% if static_export %}
+    <form class="search-form" method="get" role="search" data-static-filter>
+      <span class="search-ico" aria-hidden="true">⌕</span>
+      <input class="search-input" id="staticSearch" type="search" name="q" value="{{ q }}" placeholder="搜索植物名称、别名、拉丁学名或校园位置……" aria-label="搜索植物">
+      <button class="btn btn-dark btn-sm" type="submit">搜索</button>
+      <a class="btn btn-ghost-dark btn-sm" href="{% url 'flora:plant_list' %}" id="staticClear" style="display: none">清空</a>
+    </form>
+
+    <div class="filter-row" aria-label="按科属筛选" data-static-filters>
+      <a class="filter-pill is-active" href="?" data-cat="">全部</a>
+      {% for cat in categories %}
+        <a class="filter-pill" href="?category={{ cat.name|urlencode }}" data-cat="{{ cat.name }}">
+          {{ cat.name }} <small>{{ cat.total }}</small>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+  <form class="search-form" action="{% url 'flora:plant_list' %}" method="get" role="search">
+    {% if current_category %}<input type="hidden" name="category" value="{{ current_category }}">{% endif %}
+    <span class="search-ico" aria-hidden="true">⌕</span>
+    <input class="search-input" type="search" name="q" value="{{ q }}" placeholder="搜索植物名称、别名、拉丁学名或校园位置……" aria-label="搜索植物">
+    <button class="btn btn-dark btn-sm" type="submit">搜索</button>
+    {% if q or current_category %}
+      <a class="btn btn-ghost-dark btn-sm" href="{% url 'flora:plant_list' %}">清空</a>
+    {% endif %}
+  </form>
+
+  <div class="filter-row" aria-label="按科属筛选">
+    <a class="filter-pill {% if not current_category %}is-active{% endif %}" href="{% querystring category='' %}">全部</a>
+    {% for cat in categories %}
+      <a class="filter-pill {% if current_category == cat.name or current_category == cat.pk|stringformat:'s' %}is-active{% endif %}"
+         href="{% querystring category=cat.name %}">
+        {{ cat.name }} <small>{{ cat.total }}</small>
+      </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+
+<section class="guide-grid-wrap">
+  {% if plants %}
+    <div class="plant-grid">
+      {% for plant in plants %}
+        <a class="plant-card" href="{{ plant.get_absolute_url }}" style="--accent: {{ plant.accent }};">
+          <div class="plant-card-cover {% if plant.photo %}has-photo{% endif %}">
+            {% if plant.photo %}<img class="plant-cover-img" src="{{ plant.photo.url }}" alt="{{ plant.name }} 实物照片" loading="lazy">{% endif %}
+            <span class="plant-family">{{ plant.category.name }}</span>
+            {% if not plant.photo %}<span class="plant-glyph">{{ plant.name|slice:":1" }}</span>{% endif %}
+            <span class="plant-latin">{{ plant.latin_name }}</span>
+          </div>
+          <div class="plant-card-body">
+            <div class="plant-card-top">
+              <h3>{{ plant.name }}</h3>
+              <span class="model-chip">{{ plant.get_model_key_display }}</span>
+            </div>
+            <p>{{ plant.summary }}</p>
+            <div class="plant-card-meta">
+              <span>◷ {{ plant.flowering|default:"四季可观" }}</span>
+              <span>✎ {{ plant.note_count }} 篇手记</span>
+            </div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+
+    {% if is_paginated %}
+      <nav class="pagination" aria-label="分页">
+        {% if page_obj.has_previous %}
+          <a class="page-btn" href="{% querystring page=page_obj.previous_page_number %}">← 上一页</a>
+        {% else %}
+          <span class="page-btn is-disabled">← 上一页</span>
+        {% endif %}
+        <span class="page-status">第 {{ page_obj.number }} / {{ page_obj.paginator.num_pages }} 页</span>
+        {% if page_obj.has_next %}
+          <a class="page-btn" href="{% querystring page=page_obj.next_page_number %}">下一页 →</a>
+        {% else %}
+          <span class="page-btn is-disabled">下一页 →</span>
+        {% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-mark">✿</div>
+      <h3>没有找到“{{ q }}”</h3>
+      <p>换一个关键词试试，或者回到全部图鉴看看。</p>
+      <a class="btn btn-dark" href="{% url 'flora:plant_list' %}">查看全部植物</a>
+    </div>
+  {% endif %}
+  {% if static_export %}
+    <div class="empty-state" id="staticEmpty" style="display: none">
+      <div class="empty-mark">✿</div>
+      <h3>没有找到匹配的植物</h3>
+      <p>换一个关键词或科属试试，或者回到全部图鉴看看。</p>
+      <a class="btn btn-dark" href="{% url 'flora:plant_list' %}">查看全部植物</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

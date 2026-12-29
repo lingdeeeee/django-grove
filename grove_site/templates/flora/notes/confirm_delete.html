@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}删除手记 · 青岚 Grove{% endblock %}
+{% block body_class %}page-inner{% endblock %}
+
+{% block content %}
+<section class="form-page form-page-narrow">
+  <div class="confirm-card">
+    <div class="confirm-mark">✎</div>
+    <p class="eyebrow dark">DELETE FIELD NOTE</p>
+    <h1>确定删除这篇手记吗？</h1>
+    <p class="confirm-desc">「{{ note.title }}」将永久从「{{ note.plant.name }}」的图鉴页中移除，此操作不可撤销。</p>
+    <blockquote class="confirm-quote">{{ note.content|truncatechars:120 }}</blockquote>
+    <form method="post" class="form-actions">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">确认删除</button>
+      <a class="btn btn-ghost-dark" href="{% url 'flora:plant_detail' note.plant_id %}#notes">返回详情页</a>
+    </form>
+  </div>
+</section>
+{% endblock %}

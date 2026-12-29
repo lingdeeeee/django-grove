@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}登录 · 青岚 Grove{% endblock %}
+{% block body_class %}page-inner page-auth{% endblock %}
+
+{% block content %}
+<section class="auth-wrap">
+  <div class="auth-art" aria-hidden="true">
+    <span class="auth-glyph">花</span>
+    <p class="eyebrow">WELCOME BACK</p>
+    <h2>回到这片<br>会呼吸的林子。</h2>
+    <p>登录后可以认养植物、收藏标本，并写下属于你的图鉴手记。</p>
+  </div>
+
+  <div class="auth-card">
+    <h1>登录青岚</h1>
+    <p class="auth-lead">使用用户名和密码进入你的植物档案。</p>
+
+    {% if form.non_field_errors %}
+      <div class="form-errors">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <form method="post" class="form-stack" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <div class="field">
+        <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+        {{ form.username }}
+        {% for err in form.username.errors %}<p class="field-error">{{ err }}</p>{% endfor %}
+      </div>
+      <div class="field">
+        <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+        {{ form.password }}
+        {% for err in form.password.errors %}<p class="field-error">{{ err }}</p>{% endfor %}
+      </div>
+      <button type="submit" class="btn btn-dark btn-block">进入青岚</button>
+    </form>
+
+    <p class="auth-switch">还没有账号？<a href="{% url 'flora:register' %}">立即注册</a></p>
+    <div class="demo-hint">
+      <b>演示账号</b>
+      <span>普通用户：yunxi / 123456</span>
+      <span>管理员：admin / 123456（后台入口 <a href="{% url 'admin:index' %}">/admin/</a>）</span>
+    </div>
+  </div>
+</section>
+{% endblock %}

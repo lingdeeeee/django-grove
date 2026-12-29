@@ -1,0 +1,18 @@
+# OAuth 首次授权超时 · wrangler 日志原文（节选）
+来源文件：C:\Users\lingde\AppData\Roaming\xdg.config\.wrangler\logs\wrangler-2026-12-27_07-45-24_710.log
+
+--- 2026-12-27T07:45:24.888Z log
+Attempting to login via OAuth...
+Opening a link in your default browser: https://dash.cloudflare.com/oauth2/auth?response_type=code&client_id=54d11594-84e4-41aa-b438-e81b8fa78ee7&redirect_uri=http%3A%2F%2Flocalhost%3A8976%2Foauth%2Fcallback&...
+
+--- 2026-12-27T07:47:24.929Z error
+X [ERROR] Timed out waiting for authorization code, please try again.
+
+--- 2026-12-27T07:47:24.929Z debug
+Error: Timed out waiting for authorization code, please try again.
+
+指标字段（同一日志）：
+"sanitizedCommand":"login" ... "durationMs":120164, "errorType":"UserError", "errorMessage":"user oauth authorization timeout"
+
+说明：日志时间为 UTC；07:45:24 → 07:47:24 对应北京时间 15:45:24 → 15:47:24，约 2 分钟。
+第二次重新发起 `npx wrangler login` 并在授权页点击 Authorize 后成功（Successfully logged in.）。

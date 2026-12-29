@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}加入青岚 · 注册{% endblock %}
+{% block body_class %}page-inner page-auth{% endblock %}
+
+{% block content %}
+<section class="auth-wrap">
+  <div class="auth-art auth-art-register" aria-hidden="true">
+    <span class="auth-glyph">芽</span>
+    <p class="eyebrow">JOIN THE GROVE</p>
+    <h2>从一个名字开始，<br>认识一株植物。</h2>
+    <p>注册后即可认养校园里的植物、收藏喜欢的标本，并把观察写进图鉴手记。</p>
+  </div>
+
+  <div class="auth-card">
+    <h1>加入青岚</h1>
+    <p class="auth-lead">创建你的账号，成为这片林子的守护人。</p>
+
+    {% if form.non_field_errors %}
+      <div class="form-errors">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <form method="post" class="form-stack" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<div class="field-help">{{ field.help_text|safe }}</div>{% endif %}
+          {% for err in field.errors %}<p class="field-error">{{ err }}</p>{% endfor %}
+        </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-dark btn-block">创建账号</button>
+    </form>
+
+    <p class="auth-switch">已经有账号了？<a href="{% url 'flora:login' %}">直接登录</a></p>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ plant.name }} · 青岚 Grove{% endblock %}
+{% block body_class %}page-inner page-detail{% endblock %}
+
+{% block content %}
+<div class="detail-wrap" style="--accent: {{ plant.accent }};">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="{% url 'flora:home' %}">首页</a><span>/</span>
+    <a href="{% url 'flora:plant_list' %}">植物图鉴</a><span>/</span>
+    <a href="{% url 'flora:plant_list' %}?category={{ plant.category.name|urlencode }}">{{ plant.category.name }}</a><span>/</span>
+    <em>{{ plant.name }}</em>
+  </nav>
+
+  <section class="detail-hero">
+    {% if plant.photo %}
+      <figure class="detail-photo detail-photo-panel">
+        <img src="{{ plant.photo.url }}" alt="{{ plant.name }} 实物照片">
+        <figcaption>
+          <span class="photo-chip">实物照片</span>
+          <span class="photo-credit">{{ plant.photo_credit|default:"校园植物实拍" }}{% if plant.photo_source %} · <a href="{{ plant.photo_source }}" target="_blank" rel="noopener">查看原图与授权</a>{% endif %}</span>
+        </figcaption>
+      </figure>
+    {% else %}
+      <div class="photo-empty" role="img" aria-label="{{ plant.name }} 暂无实物照片">
+        <span class="photo-empty-glyph">{{ plant.name|slice:":1" }}</span>
+        <span class="photo-empty-hint">暂无实物照片{% if not static_export %} · 可由管理员在后台上传{% endif %}</span>
+      </div>
+    {% endif %}
+
+    <div class="detail-info">
+      <div class="detail-tags">
+        <span class="tag tag-family">{{ plant.category.name }}</span>
+        {% if plant.is_featured %}<span class="tag tag-gold">首页推荐</span>{% endif %}
+      </div>
+      <h1>{{ plant.name }}{% if plant.alias %}<small>又名 {{ plant.alias }}</small>{% endif %}</h1>
+      <p class="latin">{{ plant.latin_name }}</p>
+      <p class="detail-summary">{{ plant.summary }}</p>
+
+      <dl class="fact-grid">
+        <div><dt>花期 / 观赏期</dt><dd>{{ plant.flowering|default:"四季可观" }}</dd></div>
+        <div><dt>生长环境</dt><dd>{{ plant.habitat|default:"校园绿地" }}</dd></div>
+        <div><dt>校园位置</dt><dd>{{ plant.location|default:"分布于校园各处" }}</dd></div>
+        <div><dt>当前守护人</dt><dd>{{ active_adoptions }} 位</dd></div>
+      </dl>
+
+      <div class="detail-desc">
+        <h2>图鉴描述</h2>
+        <p>{{ plant.description|linebreaksbr }}</p>
+      </div>
+
+      <div class="detail-actions">
+        {% if static_export %}
+          <p class="empty-hint">静态展示版仅展示图鉴；认养、收藏与写手记请在 Django 完整版体验。</p>
+        {% elif user.is_authenticated %}
+          <form action="{% url 'flora:adoption_create' plant.pk %}" method="post" class="inline-form">
+            {% csrf_token %}
+            <button class="btn btn-dark btn-arrow" type="submit"><span class="btn-ico">✿</span> 认养这株植物</button>
+          </form>
+          <form action="{% url 'flora:toggle_favorite' plant.pk %}" method="post" class="inline-form">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+            <button class="btn btn-ghost-dark" type="submit">
+              {% if is_favorited %}♥ 已收藏{% else %}♡ 收藏{% endif %}
+            </button>
+          </form>
+          <a class="btn btn-ghost-dark" href="{% url 'flora:note_create' %}?plant={{ plant.pk }}">✎ 写手记</a>
+        {% else %}
+          <a class="btn btn-dark btn-arrow" href="{% url 'flora:login' %}?next={{ request.path }}"><span class="btn-ico">✿</span> 登录后认养</a>
+          <a class="btn btn-ghost-dark" href="{% url 'flora:login' %}?next={{ request.path }}">♡ 收藏</a>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <section class="detail-notes" id="notes">
+    <div class="section-bar">
+      <div>
+        <p class="eyebrow dark">FIELD NOTES</p>
+        <h2>关于「{{ plant.name }}」的手记 <small>{{ notes|length }} 篇</small></h2>
+      </div>
+      {% if static_export %}
+        <span class="text-link">静态展示版 · 手记只读</span>
+      {% elif user.is_authenticated %}
+        <a class="text-link" href="{% url 'flora:note_create' %}?plant={{ plant.pk }}">写一篇手记 ↗</a>
+      {% else %}
+        <a class="text-link" href="{% url 'flora:login' %}?next={{ request.path }}">登录后写手记 ↗</a>
+      {% endif %}
+    </div>
+
+    {% if notes %}
+      <div class="note-timeline">
+        {% for note in notes %}
+          <article class="note-item" id="note-{{ note.pk }}">
+            <div class="note-item-head">
+              <span class="note-index">{{ forloop.counter|stringformat:"02d" }}</span>
+              <div>
+                <h3>{{ note.title }}</h3>
+                <p class="note-meta">{{ note.author.username }} · {{ note.created_at|date:"Y.m.d H:i" }}{% if note.updated_at != note.created_at %} · 已编辑{% endif %}</p>
+              </div>
+              {% if user.is_authenticated and user == note.author or user.is_staff %}
+                <div class="note-item-tools">
+                  <a class="btn btn-ghost-dark btn-sm" href="{% url 'flora:note_update' note.pk %}">编辑</a>
+                  <a class="btn btn-ghost-dark btn-sm btn-danger-ghost" href="{% url 'flora:note_delete' note.pk %}">删除</a>
+                </div>
+              {% endif %}
+            </div>
+            <p class="note-item-body">{{ note.content|linebreaksbr }}</p>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty-hint">还没有人记录这株植物，{% if static_export %}完整版登录后可来写第一篇。{% elif user.is_authenticated %}来写第一篇手记吧。{% else %}登录后写下第一份观察。{% endif %}</p>
+    {% endif %}
+  </section>
+
+  {% if related %}
+    <section class="related-section">
+      <div class="section-bar">
+        <div>
+          <p class="eyebrow dark">RELATED SPECIES</p>
+          <h2>同科属的邻居</h2>
+        </div>
+      </div>
+      <div class="plant-grid plant-grid-3">
+        {% for item in related %}
+          <a class="plant-card" href="{{ item.get_absolute_url }}" style="--accent: {{ item.accent }};">
+            <div class="plant-card-cover {% if item.photo %}has-photo{% endif %}">
+              {% if item.photo %}<img class="plant-cover-img" src="{{ item.photo.url }}" alt="{{ item.name }} 实物照片" loading="lazy">{% endif %}
+              <span class="plant-family">{{ item.category.name }}</span>
+              {% if not item.photo %}<span class="plant-glyph">{{ item.name|slice:":1" }}</span>{% endif %}
+              <span class="plant-latin">{{ item.latin_name }}</span>
+            </div>
+            <div class="plant-card-body">
+              <div class="plant-card-top">
+                <h3>{{ item.name }}</h3>
+                <span class="model-chip">{{ item.get_model_key_display }}</span>
+              </div>
+              <p>{{ item.summary }}</p>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

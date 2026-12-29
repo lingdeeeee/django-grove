@@ -1,0 +1,49 @@
+# Python / Django
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.log
+
+# Node 工具依赖与上游参考资料（仅本地核查用，不入库）
+tools/node_modules/
+tools/npmcheck/
+tools/photo_candidates/
+tools/vidframes/
+tools/sylva_extract/
+tools/jscheck/
+
+# 另一份参考仓库（独立 git 仓库，不入库）
+img2threejs/
+
+# 静态展示站导出产物（由 python manage.py export_site 生成）
+dist/
+
+# 文档 / PPT 构建中间产物
+.slidep/
+ppt/*/.slidep/
+ppt/preview/
+ppt/*/preview/
+ppt/lint*.txt
+ppt/replace_*.json
+docbuild/template_out/
+docbuild/archive/
+docbuild/_zip_pptx_check.pptx
+docbuild/convert_*.log
+
+# 便携版打包产物（体积大，由 tools/build_portable.py 生成）
+build_portable/
+
+# 本地工作区状态（WorkBuddy / Wrangler 缓存）
+.workbuddy/
+.wrangler/
+
+# 课程交付材料、汇报与过程文档（不随开源仓库发布）
+交付材料/
+图片素材/
+ppt/
+shots/
+docbuild/
+tools/
+deploy-demo/
+独立站免费部署_剧本草稿_v*.md

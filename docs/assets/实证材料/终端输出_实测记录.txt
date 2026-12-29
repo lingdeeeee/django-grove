@@ -1,0 +1,35 @@
+# 独立站免费部署实测 · 终端输出记录（2026-12-27，原样摘录）
+
+## ① 探针站（deploy-demo：index.html / 404.html / _headers）
+命令：npx wrangler pages deploy deploy-demo --project-name=grove-deploy-probe --branch=main --commit-dirty=true
+结果：Uploaded 2 files (2.09 sec) → https://1cf5a17e.grove-deploy-probe.pages.dev
+
+## ② 青岚静态站（D:/django-grove/dist，32 个文件 / 3.2MB）
+命令：npx wrangler pages deploy dist --project-name=grove-deploy-probe --branch=main --commit-dirty=true
+终端输出：
+ ⛅️ wrangler 4.177.0
+────────────────────
+Uploading... (0/32)
+Uploading... (11/32)
+Uploading... (22/32)
+Uploading... (32/32)
+✨ Success! Uploaded 32 files (16.04 sec)
+
+🌎 Deploying...
+✨ Deployment complete! Take a peek over at https://637d6c32.grove-deploy-probe.pages.dev
+（生产地址：https://grove-deploy-probe.pages.dev）
+
+## ③ cozy-room 3D 小屋（D:/blender/cozy-room/dist，单个 index.html 753KB）
+命令：npx wrangler pages deploy /d/blender/cozy-room/dist --project-name=cozy-room --branch=main --commit-dirty=true
+终端输出：
+ ⛅️ wrangler 4.177.0
+────────────────────
+Uploading... (0/1)
+Uploading... (1/1)
+✨ Success! Uploaded 1 files (5.88 sec)
+
+🌎 Deploying...
+✨ Deployment complete! Take a peek over at https://b02d7e7a.cozy-room-e1j.pages.dev
+（生产地址：https://cozy-room-e1j.pages.dev）
+
+说明：以上为 2026-12-27 实测成功时的终端原样输出（含 emoji 图标与空行）。
