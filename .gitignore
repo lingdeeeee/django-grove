@@ -47,3 +47,8 @@ docbuild/
 tools/
 deploy-demo/
 独立站免费部署_剧本草稿_v*.md
+
+# 本地运行日志
+shoot_log.txt
+test_log.txt
+pip_install.log
